@@ -1,6 +1,7 @@
 # Filesystem library
 add_library(filesystem
     src/Filesystem.cpp
+    src/Command.cpp
 )
 
 target_include_directories(filesystem

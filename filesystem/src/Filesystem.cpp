@@ -1,6 +1,8 @@
 #include "../include/Filesystem.h"
 #include <algorithm>
 #include <iostream>
+#include <memory>
+#include <vector>
 
 std::string join(const std::vector<std::string>& parts, char delimiter) {
     std::string result;
@@ -14,21 +16,25 @@ std::string join(const std::vector<std::string>& parts, char delimiter) {
 }
 
 std::pair<int, std::string> Filesystem::executeCommand(
-    std::string_view command,
+    std::string command,
     const std::vector<std::string>& params) {
   std::cout << "executing " << command << " with parameters: " << join(params, ',') << std::endl;
-  return {1, "executed"};
+  auto it = commandMap.find(command);
+  if (it == this->commandMap.end()) return {1, "Unknown command"};
+  else return it->second->execute(params);
 }
 
 std::unique_ptr<IFilesystem> Filesystem::mount(std::string_view path) {
   auto fs = std::make_unique<Filesystem>();
   fs->_filepath = path;
+  fs->setCommands();
   return fs;
 }
 
 std::unique_ptr<IFilesystem> Filesystem::createEmpty(std::string_view path) {
   auto fs = std::make_unique<Filesystem>();
   fs->_filepath = path;
+  fs->setCommands();
   return fs;
 }
 
@@ -38,4 +44,9 @@ void Filesystem::unmount() {
 
 std::string Filesystem::currentDirectory() const {
   return "current/directory/";
+}
+
+void Filesystem::setCommands() {
+  this->commandMap.emplace("cd", std::make_unique<CdCommand>(*this));
+  this->commandMap.emplace("mkdir", std::make_unique<MkdirCommand>(*this));
 }

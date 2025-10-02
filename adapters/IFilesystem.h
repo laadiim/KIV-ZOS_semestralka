@@ -18,7 +18,7 @@ public:
    * @returns pair<int, string> - return code and value from executed command
    */
   virtual std::pair<int, std::string> executeCommand(
-      std::string_view command, 
+      std::string command, 
       const std::vector<std::string>& params) = 0;
 
   /**
